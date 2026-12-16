@@ -25,6 +25,15 @@ class StudioTests(TestCase):
 
         asyncio.run(visit())
 
+    def test_samples_are_only_shown_when_asked_for(self):
+        from ecosystem import __main__ as studio
+
+        for argv in ([], ["--sample"]):
+            with mock.patch.object(studio, "main") as opened, \
+                    mock.patch.object(actualic_studio, "bot_folder", return_value=None):
+                actualic_studio.main(argv)
+            opened.assert_called_once_with(argv)
+
     def test_the_bot_folder_is_checked_and_remembered(self):
         with TemporaryDirectory() as tmp:
             folder, note = Path(tmp).resolve() / "bot", Path(tmp) / "note"

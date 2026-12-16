@@ -1,4 +1,4 @@
-"""Open Actualic Studio by itself, on samples or on the live data of an Actualic-Bot folder."""
+"""Open Actualic Studio by itself, reading live data from an Actualic-Bot folder when there is one."""
 
 import sys
 from importlib.util import find_spec
@@ -13,7 +13,7 @@ def is_bot(folder):
 
 
 def bot_folder(chosen=None):
-    """The chosen folder, the remembered one, or Actualic-Bot beside this one. None means samples only."""
+    """The chosen folder, the remembered one, or Actualic-Bot beside this one. None when there isn't one."""
     if chosen:
         folder = Path(chosen).expanduser().resolve()
         if not is_bot(folder):
@@ -46,8 +46,6 @@ def main(argv=None):
 
     if folder:
         studio.ROOT = folder
-    elif "--sample" not in argv and not {"-h", "--help"} & set(argv):
-        argv.append("--sample")
     studio.main(argv)
 
 
