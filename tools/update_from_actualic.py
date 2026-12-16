@@ -13,7 +13,7 @@ import tarfile
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
-CENTRE = "animator backend demo eye eye_backgrounds eye_classic eye_forms eye_preferences eye_text eye_themes eye_widget palette status widgets"
+CENTRE = "animator backend demo eye eye_backgrounds eye_classic eye_forms eye_preferences eye_screen eye_text eye_themes eye_widget palette status widgets"
 FILES = [f"management/control_centre/{name}.py" for name in ("__init__ __main__ " + CENTRE).split()] + [
     f"{folder}/{name}.py" for folder, names in {
         "core": "__init__ application_emojis command_examples command_ui help_catalogue metrics paths permissions theme",
