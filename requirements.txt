@@ -1,0 +1,4 @@
+discord.py==2.7.1
+python-dotenv
+numpy==2.5.5
+textual==8.2.8

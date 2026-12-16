@@ -1,0 +1,51 @@
+"""Studio opens by itself: every room, with and without a bot folder."""
+
+import asyncio
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, mock
+
+import actualic_studio
+from ecosystem.studio.launch import build
+
+PROJECT = Path(__file__).resolve().parent
+
+
+class StudioTests(TestCase):
+    def test_every_room_opens_without_a_bot_folder(self):
+        async def visit():
+            app = build(root=PROJECT, reduced_motion=True)
+            async with app.run_test(size=(140, 45)) as pilot:
+                for key in "123456780":
+                    await pilot.press(key)
+                    await pilot.pause(0.3)
+                self.assertIsNone(app.return_code)
+
+        asyncio.run(visit())
+
+    def test_the_bot_folder_is_checked_and_remembered(self):
+        with TemporaryDirectory() as tmp:
+            folder, note = Path(tmp).resolve() / "bot", Path(tmp) / "note"
+            with mock.patch.object(actualic_studio, "PREFERENCE", note):
+                with self.assertRaises(ValueError):
+                    actualic_studio.bot_folder(folder)
+                (folder / "management").mkdir(parents=True)
+                (folder / "bot.py").touch()
+                self.assertEqual(actualic_studio.bot_folder(folder), folder)
+                self.assertEqual(actualic_studio.bot_folder(), folder)
+
+    def test_rehearsals_and_rules_use_the_bots_real_code(self):
+        from ecosystem.simulation import laboratory
+        from ecosystem.workflows import composer
+
+        self.assertTrue(laboratory())
+        self.assertTrue(composer(None))
+
+    def test_the_launcher_runs_from_any_folder(self):
+        with TemporaryDirectory() as tmp:
+            done = subprocess.run([sys.executable, "-B", str(PROJECT / "actualic_studio.py"), "--help"],
+                                  cwd=tmp, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("composer", done.stdout)
