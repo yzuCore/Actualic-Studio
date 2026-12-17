@@ -1,4 +1,4 @@
-"""Open Actualic Studio by itself, reading live data from an Actualic-Bot folder when there is one."""
+"""Open Actualic Studio by itself, reading live data from an Actualic folder when there is one."""
 
 import sys
 from importlib.util import find_spec
@@ -6,6 +6,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent
 PREFERENCE = PROJECT / ".actualic-bot-folder"
+BESIDE = ("Actualic", "Actualic-Bot")
 
 
 def is_bot(folder):
@@ -13,18 +14,18 @@ def is_bot(folder):
 
 
 def bot_folder(chosen=None):
-    """The chosen folder, the remembered one, or Actualic-Bot beside this one. None when there isn't one."""
+    """The chosen folder, the remembered one, or an Actualic folder beside this one. None when there isn't one."""
     if chosen:
         folder = Path(chosen).expanduser().resolve()
         if not is_bot(folder):
-            raise ValueError("Choose your Actualic-Bot folder, the one with bot.py in it.")
+            raise ValueError("Choose your Actualic folder, the one with bot.py in it.")
         PREFERENCE.write_text(str(folder), encoding="utf-8")
         return folder
     try:
         saved = [Path(PREFERENCE.read_text(encoding="utf-8").strip())]
     except (OSError, UnicodeError):
         saved = []
-    return next((folder for folder in (*saved, PROJECT.parent / "Actualic-Bot") if is_bot(folder)), None)
+    return next((folder for folder in (*saved, *(PROJECT.parent / name for name in BESIDE)) if is_bot(folder)), None)
 
 
 def main(argv=None):

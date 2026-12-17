@@ -45,6 +45,15 @@ class StudioTests(TestCase):
                 self.assertEqual(actualic_studio.bot_folder(folder), folder)
                 self.assertEqual(actualic_studio.bot_folder(), folder)
 
+    def test_a_bot_folder_beside_studio_is_found_by_either_name(self):
+        for name in ("Actualic", "Actualic-Bot"):
+            with self.subTest(name=name), TemporaryDirectory() as tmp:
+                project, bot = Path(tmp) / "Actualic-Studio", Path(tmp) / name
+                (bot / "management").mkdir(parents=True)
+                (bot / "bot.py").touch()
+                with mock.patch.multiple(actualic_studio, PROJECT=project, PREFERENCE=project / "note"):
+                    self.assertEqual(actualic_studio.bot_folder(), bot)
+
     def test_rehearsals_and_rules_use_the_bots_real_code(self):
         from ecosystem.simulation import laboratory
         from ecosystem.workflows import composer
